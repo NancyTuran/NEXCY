@@ -1074,9 +1074,10 @@ $('fb').addEventListener('submit', async e => {
   } finally { button.disabled = false; button.textContent = 'Send message'; }
 });
 
-// Supabase public reviews connection. The publishable key is safe for browser use because Row Level Security is enabled.
-const SUPABASE_URL = 'https://ajaixezdxhobavgoukjm.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_StBhOKB4XiSyyIhSivk_yQ_JU__YQ3c';
+// SHARED REVIEWS SETUP: create the Supabase table and add the project URL/key below.
+// The anon/publishable key is intended for browser use ONLY when Row Level Security is enabled.
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_ANON_KEY_HERE';
 const reviewConfigReady = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PASTE_') && !SUPABASE_ANON_KEY.includes('PASTE_');
 const reviewStatus = $('review-status');
 const escapeReview = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1085,12 +1086,12 @@ function renderReviews(rows) {
   $('review-average').textContent = rows.length ? avg.toFixed(1) + '/5' : '—';
   $('review-stars').textContent = rows.length ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) : '☆☆☆☆☆';
   $('review-count').textContent = rows.length + (rows.length === 1 ? ' public rating' : ' public ratings');
-  list.innerHTML = rows.length ? rows.map(r => `<article class="review-item"><div><strong>${escapeReview(r.name || 'NEXCY user')}</strong><span class="review-item-stars" aria-label="${Number(r.rating)} out of 5 stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></div><p>${escapeReview(r.review || 'Rated NEXCY.')}</p><small>${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</small></article>`).join('') : '<p>No reviews yet. Be the first to share feedback.</p>';
+  list.innerHTML = rows.length ? rows.map(r => `<article class="review-item"><div><strong>${escapeReview(r.name || 'NEXCY user')}</strong><span class="review-item-stars" aria-label="${Number(r.rating)} out of 5 stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></div><p>${escapeReview(r.message || 'Rated NEXCY.')}</p><small>${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</small></article>`).join('') : '<p>No reviews yet. Be the first to share feedback.</p>';
 }
 async function loadReviews() {
-  if (!reviewConfigReady) { $('review-list').innerHTML = '<p>Public reviews are temporarily unavailable. Please try again later.</p>'; return; }
+  if (!reviewConfigReady) { $('review-list').innerHTML = '<p>Public reviews are ready to connect. The shared database setup is still required before ratings can be published.</p>'; return; }
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/reviews?select=id,name,rating,review,created_at&order=created_at.desc&limit=100', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/site_reviews?select=id,name,rating,message,created_at&order=created_at.desc&limit=100', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
     if (!res.ok) throw new Error('Could not load public reviews.');
     renderReviews(await res.json());
   } catch (err) { $('review-list').innerHTML = '<p>Reviews could not load. Please try again later.</p>'; }
@@ -1104,7 +1105,7 @@ $('review-form').addEventListener('submit', async e => {
   if (!reviewConfigReady) { reviewStatus.textContent = 'Shared reviews are not connected yet. The Supabase setup must be completed before reviews can be published to everyone.'; return; }
   const button = e.currentTarget.querySelector('button[type="submit"]'); button.disabled = true;
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/reviews', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ name: name || 'Anonymous', rating, review: message }) });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/site_reviews', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ name: name || 'NEXCY user', rating, message }) });
     if (!res.ok) throw new Error('Review could not be published.');
     reviewStatus.textContent = 'Thank you! Your review is now public.'; e.currentTarget.reset(); await loadReviews();
   } catch (err) { reviewStatus.textContent = err.message + ' Please try again later.'; }
