@@ -1078,7 +1078,7 @@ $('fb').addEventListener('submit', async e => {
 // The anon/publishable key is intended for browser use ONLY when Row Level Security is enabled.
 const SUPABASE_URL = 'https://ajaixezdxhobavgoukjm.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_StBhOKB4XiSyyIhSivk_yQ_JU__YQ3c';
-const reviewConfigReady = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PASTE_') && !SUPABASE_ANON_KEY.includes('PASTE_');
+const reviewConfigReady = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.startsWith('sb_publishable_');
 const reviewStatus = $('review-status');
 const escapeReview = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderReviews(rows) {
@@ -1098,7 +1098,6 @@ async function loadReviews() {
 }
 $('review-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const form = e.currentTarget;
   const rating = Number(document.querySelector('input[name="rating"]:checked')?.value || 0);
   const name = $('review-name').value.trim(), message = $('review-message').value.trim();
   if (!rating) { reviewStatus.textContent = 'Please choose a star rating.'; return; }
@@ -1108,7 +1107,7 @@ $('review-form').addEventListener('submit', async e => {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/reviews', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ name: name || 'NEXCY user', rating, review: message }) });
     if (!res.ok) throw new Error('Review could not be published.');
-    reviewStatus.textContent = 'Thank you! Your review is now public.'; form.reset(); await loadReviews();
+    reviewStatus.textContent = 'Thank you! Your review is now public.'; document.getElementById('review-form').reset(); await loadReviews();
   } catch (err) { reviewStatus.textContent = err.message + ' Please try again later.'; }
   finally { button.disabled = false; }
 });
