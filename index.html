@@ -318,7 +318,7 @@ Home delivery</textarea></label>
     </label>
     <button id="clearPics" style="margin-bottom:14px">Remove all photos</button>
     <label>Main colour<input id="color" type="color" value="#b4441c"></label>
-    <label>Style
+    <label>Font style
       <select id="style">
         <option value="'Segoe UI',sans-serif">Modern</option>
         <option value="Georgia,serif">Classic</option>
@@ -435,7 +435,25 @@ Veg Momos - ₹90
 Drinks:
 Masala Chai - ₹30</textarea></label><label>Colour<input id="mn-col" value="#9a3412" type="color"></label><label>Layout<select id="mn-layout"><option value="classic">Classic</option><option value="banner">Colour banner</option><option value="serif">Elegant</option></select></label><button id="mn-dl">Download PDF (print)</button></section><section><div id="mn-out" class="paper"></div></section></div></div>
 <div class="page" id="page-more"><div class="info"><h2>More tools</h2><div class="cards"><a class="tool" href="#social"><span>📱</span><strong>Social Media Kit</strong><br>Posts, stories, thumbnails and covers.</a><a class="tool" href="#card"><span>💳</span><strong>Business Card</strong><br>Cards with logo and QR code.</a><a class="tool" href="#qr"><span>🔳</span><strong>QR Code</strong><br>For links, WhatsApp and calls.</a><a class="tool" href="#resume"><span>📄</span><strong>Resume Maker</strong><br>A clean CV saved as PDF.</a><a class="tool" href="#invoice"><span>🧾</span><strong>Invoice & Quotation</strong><br>Totals calculated for you.</a><a class="tool" href="#menu"><span>🍽️</span><strong>Menu Maker</strong><br>Menus for cafes and restaurants.</a></div></div></div>
-<footer><strong>NEXCY</strong> · Create. Design. Build.<p><a href="#about">About</a><a href="#features">Features</a><a href="#templates">Templates</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></p></footer><dialog id="big"><form method="dialog"><button>Close</button></form><img id="big-img" alt="Full size preview"></dialog><div id="print"></div><div id="toast" role="status" hidden></div>
+<footer><strong>NEXCY</strong> · Create. Design. Build.<p><a href="#about">About</a><a href="#features">Features</a><a href="#templates">Templates</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></p></footer><dialog id="big"><form method="dialog"><button type="submit">Close</button></form><img id="big-img" alt="Full size preview"></dialog><div id="print"></div><div id="toast" role="status" hidden></div>
+<script id="nexcy-fonts">
+// 30 extra font styles (Google Fonts, needs internet)
+const FONTS = {'Poppins':'400;700;900','Roboto':'400;700;900','Open Sans':'400;700;800','Lato':'400;700;900','Montserrat':'400;700;900','Inter':'400;700;900','Raleway':'400;700;900','Nunito':'400;700;900','Work Sans':'400;700;900','Rubik':'400;700;900','Quicksand':'400;700','Comfortaa':'400;700','Oswald':'400;700','Hind':'400;700','Playfair Display':'400;700;900','Merriweather':'400;700;900','Lora':'400;700','Cinzel':'400;700;900','Abril Fatface':'400','Bebas Neue':'400','Anton':'400','Righteous':'400','Orbitron':'400;700;900','Pacifico':'400','Lobster':'400','Dancing Script':'400;700','Great Vibes':'400','Satisfy':'400','Caveat':'400;700','Permanent Marker':'400'};
+const fontUrl = n => 'https://fonts.googleapis.com/css2?family=' + n.replace(/ /g, '+') + ':wght@' + FONTS[n] + '&display=swap';
+const fontName = v => Object.keys(FONTS).find(n => v.startsWith("'" + n + "'"));
+const fontOf = (id, fallback) => document.getElementById(id)?.value || fallback;
+Object.keys(FONTS).forEach(n => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = fontUrl(n); document.head.appendChild(l); });
+const addOptions = sel => Object.keys(FONTS).forEach(n => { const o = new Option(n, "'" + n + "',sans-serif"); o.style.fontFamily = o.value; sel.add(o); });
+const styleBox = document.getElementById('style');
+styleBox.add(new Option('Playful', "'Trebuchet MS',sans-serif"));
+addOptions(styleBox);
+[['lfont','ltx'],['poster-font','poster-size'],['video-font','video-size'],['so-font','so-look'],['bc-font','bc-look'],['cv-font','cv-layout'],['iv-font','iv-layout'],['mn-font','mn-layout']].forEach(([id, after]) => {
+  const label = document.createElement('label'), sel = document.createElement('select');
+  sel.id = id; sel.add(new Option('Template font', '')); addOptions(sel);
+  label.append('Font style', sel);
+  document.getElementById(after).closest('label').after(label);
+});
+</script>
 <script>
 const $ = id => document.getElementById(id);
 // Stops typed text from being treated as HTML code
@@ -617,6 +635,7 @@ function buildPage(i, color, font) {
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${v('name')}</title>
+${fontName(font) ? `<link rel="stylesheet" href="${fontUrl(fontName(font))}">` : ''}
 <style>
 :root{--c:${color}}
 body{margin:0;font-family:${font};color:#222;background:#fff;line-height:1.6;overflow-wrap:anywhere}
@@ -627,6 +646,7 @@ ul{padding:0;list-style:none}
 li{border-left:5px solid ${color};padding:8px 14px;margin-bottom:10px;background:#f6f6f6}
 ${t.css}
 ${designs[i].css}
+body{font-family:${font}}
 .logoimg{display:inline-block;max-height:64px;max-width:200px;vertical-align:middle;margin-right:10px}
 .hero{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin:12px 0}
 .hero.side{float:right;width:40%;margin:0 0 12px 24px}
@@ -745,15 +765,15 @@ function makeLogo(style, layout) {
   let mark = `<path d="${d}" fill="${c1}"/>`;
   if (style === 'Minimal') mark = `<path d="${d}" fill="none" stroke="${c1}" stroke-width="5"/>`;
   if (style === 'Futuristic') mark = `<path d="${d}" fill="url(#g)"/>`;
-  const letter = `<text x="50" y="66" text-anchor="middle" font-family="${k.font}" font-weight="${k.weight}" font-size="44" fill="${style === 'Minimal' ? c1 : textOn(c1)}">${safe([...name][0].toUpperCase())}</text>`;
+  const letter = `<text x="50" y="66" text-anchor="middle" font-family="${fontOf('lfont', k.font)}" font-weight="${k.weight}" font-size="44" fill="${style === 'Minimal' ? c1 : textOn(c1)}">${safe([...name][0].toUpperCase())}</text>`;
   const back = $('ltrans').value ? '' : `<rect width="600" height="400" fill="${bg}"/>`;
   const ring = layout === 2 ? `<circle cx="300" cy="200" r="185" fill="none" stroke="${c1}" stroke-width="${style === 'Bold' ? 14 : 4}"/>` : '';
   const art = layout === 3 ? `<rect x="240" y="240" width="120" height="8" rx="4" fill="url(#g)"/>` : `<g transform="${p.move}">${mark}${letter}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
 <defs><linearGradient id="g" gradientUnits="objectBoundingBox" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
 ${back}${ring}${art}
-<text x="${p.x}" y="${p.y}" text-anchor="${p.anchor}" font-family="${k.font}" font-weight="${k.weight}" font-size="${p.size}" letter-spacing="${k.space}" fill="${ink}" ${fit}>${safe(shown)}</text>
-<text x="${p.x}" y="${layout === 3 ? 290 : p.y + 42}" text-anchor="${p.anchor}" font-family="${k.font}" font-size="${layout === 2 ? 16 : 20}" fill="${c2}">${safe(tag)}</text>
+<text x="${p.x}" y="${p.y}" text-anchor="${p.anchor}" font-family="${fontOf('lfont', k.font)}" font-weight="${k.weight}" font-size="${p.size}" letter-spacing="${k.space}" fill="${ink}" ${fit}>${safe(shown)}</text>
+<text x="${p.x}" y="${layout === 3 ? 290 : p.y + 42}" text-anchor="${p.anchor}" font-family="${fontOf('lfont', k.font)}" font-size="${layout === 2 ? 16 : 20}" fill="${c2}">${safe(tag)}</text>
 </svg>`;
 }
 
@@ -780,17 +800,33 @@ function drawLogos() {
 }
 
 
-$('svgBtn').onclick = () => save('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(allLogos()[chosen].svg), 'logo.svg');
+// Puts the chosen font inside the SVG so downloads look the same as the preview
+async function logoSvg() {
+  const svg = allLogos()[chosen].svg, name = fontName($('lfont').value);
+  if (!name) return svg;
+  try {
+    let css = await (await fetch(fontUrl(name))).text();
+    const used = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+    for (const url of used) {
+      const blob = await (await fetch(url)).blob();
+      const data = await new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); });
+      css = css.replace(url, () => data);
+    }
+    return svg.replace('<defs>', () => '<style>' + css + '</style><defs>');
+  } catch { toast('The font could not be added. Check your internet connection.'); return svg; }
+}
 
-$('pngBtn').onclick = () => {
+$('svgBtn').onclick = async () => save('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await logoSvg()), 'logo.svg');
+
+$('pngBtn').onclick = async () => {
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => setTimeout(() => {
     const c = document.createElement('canvas');
     c.width = 1200; c.height = 800;
     c.getContext('2d').drawImage(img, 0, 0, 1200, 800);
     save(c.toDataURL('image/png'), 'logo.png');
-  };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(allLogos()[chosen].svg);
+  }, 150);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await logoSvg());
 };
 
 document.querySelectorAll('#logo input, #logo select').forEach(el => el.addEventListener('input', drawLogos));
@@ -839,7 +875,7 @@ function write(g, text, x, y, size, weight, font, max) {
 }
 
 function paint(g, id, img, t = 1) {
-  const H = +q('size').value, L = Math.floor(id / 4), th = themes[id % 4], move = L % 4;
+  const H = +q('size').value, L = Math.floor(id / 4), th = { ...themes[id % 4], font: fontOf(kind + '-font', themes[id % 4].font) }, move = L % 4;
   const a = Math.min(1, t * 3);
   const zoom = move === 1 ? 1 + t * .15 : 1;
   const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -918,7 +954,7 @@ function extras(g, H, t) {
   const text = $('x-text').value;
   if (text.trim()) {
     const pop = Math.min(1, t * 2.5);
-    g.globalAlpha = pop; g.textAlign = 'center'; g.font = `900 ${64 + 16 * pop}px sans-serif`;
+    g.globalAlpha = pop; g.textAlign = 'center'; g.font = `900 ${64 + 16 * pop}px ${fontOf('video-font', 'sans-serif')}`;
     g.lineWidth = 12; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.fillStyle = $('x-col').value;
     const y = H * $('x-pos').value;
     g.strokeText(text, 540, y, 960); g.fillText(text, 540, y, 960);
@@ -997,7 +1033,7 @@ q('img').onchange = async e => {
   try { imgs = await Promise.all([...e.target.files].slice(0, 5).map(load)); } catch { alert('This photo could not be opened.'); }
   gallery();
 };
-['head','sub','contact','size'].forEach(id => q(id).addEventListener('input', gallery));
+['head','sub','contact','size','font'].forEach(id => q(id).addEventListener('input', gallery));
 
 if (kind === 'poster') q('dl').onclick = () => save(cv.toDataURL('image/png'), 'poster.png');
 else {
@@ -3457,8 +3493,8 @@ function social() {
   if (look === 'frame') { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(36, 36, W - 72, H - 72); }
   g.fillStyle = look === 'light' ? '#151530' : '#fff'; g.textAlign = 'center';
   const max = round ? W * .7 : W * .86, size = Math.min(W, H) * .1;
-  g.font = `900 ${size}px 'Segoe UI',sans-serif`; g.fillText(val('so-h'), W / 2, H / 2, max);
-  g.fillStyle = look === 'light' ? col : '#fff'; g.font = `${size * .45}px 'Segoe UI',sans-serif`; g.fillText(val('so-s'), W / 2, H / 2 + size, max);
+  g.font = `900 ${size}px ${fontOf('so-font', "'Segoe UI',sans-serif")}`; g.fillText(val('so-h'), W / 2, H / 2, max);
+  g.fillStyle = look === 'light' ? col : '#fff'; g.font = `${size * .45}px ${fontOf('so-font', "'Segoe UI',sans-serif")}`; g.fillText(val('so-s'), W / 2, H / 2 + size, max);
   if (round) { g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(W / 2, H / 2, W / 2, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; }
 }
 
@@ -3469,9 +3505,9 @@ function card() {
   if (look === 'side') g.fillRect(0, 0, 36, 600); else g.fillRect(0, 560, 1050, 40);
   const logo = pictures['bc-logo'];
   if (logo) { const k = Math.min(200 / logo.width, 130 / logo.height); g.drawImage(logo, 1050 - 70 - logo.width * k, 60, logo.width * k, logo.height * k); }
-  g.textAlign = 'left'; g.fillStyle = ink; g.font = 'bold 60px sans-serif'; g.fillText(val('bc-name'), 80, 130, 650);
-  g.fillStyle = col; g.font = '34px sans-serif'; g.fillText(val('bc-job'), 80, 185, 650);
-  g.fillStyle = ink; g.font = '30px sans-serif';
+  g.textAlign = 'left'; g.fillStyle = ink; g.font = 'bold 60px ' + fontOf('bc-font', 'sans-serif'); g.fillText(val('bc-name'), 80, 130, 650);
+  g.fillStyle = col; g.font = '34px ' + fontOf('bc-font', 'sans-serif'); g.fillText(val('bc-job'), 80, 185, 650);
+  g.fillStyle = ink; g.font = '30px ' + fontOf('bc-font', 'sans-serif');
   [val('bc-phone'), val('bc-mail'), val('bc-web')].filter(Boolean).forEach((t, i) => g.fillText(t, 80, 340 + i * 60, 660));
   if (val('bc-qr')) drawQr(g, val('bc-qr'), 790, 310, 210);
 }
@@ -3514,7 +3550,7 @@ function sheet(kind) {
       const i = l.lastIndexOf('-');
       return i < 0 ? `<p>${h(l)}</p>` : `<p style="display:flex;justify-content:space-between;border-bottom:1px dotted #999"><span>${h(l.slice(0, i))}</span><b>${h(l.slice(i + 1))}</b></p>`;
     }).join('') + '</div>';
-  $(kind + '-out').innerHTML = `<div class="doc ${val(kind + '-layout')}" style="--d:${col}">${out}</div>`;
+  $(kind + '-out').innerHTML = `<div class="doc ${val(kind + '-layout')}" style="--d:${col}${val(kind + '-font') ? ';font-family:' + val(kind + '-font') : ''}">${out}</div>`;
 }
 
 const draw = { so:social, bc:card, qr, cv:() => sheet('cv'), iv:() => sheet('iv'), mn:() => sheet('mn') };
@@ -3529,7 +3565,7 @@ Object.entries(draw).forEach(([k, run]) => {
   run();
 });
 ['so', 'bc', 'qr'].forEach(k => $(k + '-dl').onclick = () => save($(k + '-cv').toDataURL('image/png'), { so:'social.png', bc:'business-card.png', qr:'qr-code.png' }[k]));
-['cv', 'iv', 'mn'].forEach(k => $(k + '-dl').onclick = () => { draw[k](); $('print').innerHTML = $(k + '-out').innerHTML; window.print(); });
+['cv', 'iv', 'mn'].forEach(k => $(k + '-dl').onclick = () => { draw[k](); $('print').innerHTML = $(k + '-out').innerHTML; document.fonts.ready.then(() => window.print()); });
 </script>
 <script>
 /*!
@@ -3573,7 +3609,7 @@ toolPages.forEach(name => {
   };
   const bar = document.createElement('div');
   bar.className = 'bar';
-  bar.innerHTML = ['Undo','Redo','Reset','Save project','Load project'].map(t => `<button type="button">${t}</button>`).join('') + '<input type="file" accept=".json" hidden>';
+  bar.innerHTML = ['Undo','Redo','Reset','Save project','Load project','✕ Close'].map(t => `<button type="button">${t}</button>`).join('') + '<input type="file" accept=".json" hidden>';
   page.prepend(bar);
   const [undo, redo, reset, keep, open] = bar.querySelectorAll('button'), file = bar.querySelector('input');
   let history = [], at = -1, timer, busy = false;
@@ -3598,6 +3634,7 @@ toolPages.forEach(name => {
   };
   keep.onclick = () => save('data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ tool:name, ...read() })), 'nexcy-' + name + '-project.json');
   open.onclick = () => file.click();
+  bar.querySelectorAll('button')[5].onclick = () => { location.hash = 'home'; };
   file.onchange = async () => {
     try {
       const state = JSON.parse(await file.files[0].text());
@@ -3714,6 +3751,22 @@ recent();
       if (!contactStatus.textContent) contactStatus.textContent = 'Note: message delivery can only be tested after NEXCY is published on an HTTPS website.';
     }, {once:true});
   }
+})();
+</script>
+
+<script id="nexcy-font-redraw">
+(() => {
+  const ids = ['poster-font','video-font','so-font','bc-font'];
+  const redraw = () => ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el.value && !el.disabled) el.dispatchEvent(new Event('input'));
+  });
+  const load = el => {
+    const name = fontName(el.value);
+    if (name) Promise.all(FONTS[name].split(';').map(w => document.fonts.load(w + " 40px '" + name + "'"))).then(redraw).catch(() => {});
+  };
+  ids.forEach(id => { const el = document.getElementById(id); el.addEventListener('change', () => load(el)); });
+  addEventListener('load', () => ids.forEach(id => load(document.getElementById(id))));
 })();
 </script>
 
